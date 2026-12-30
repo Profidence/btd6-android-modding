@@ -10,6 +10,7 @@ All of these changes were written by Claude, an AI, in December 2026. [CREDITS.m
 - Handles BTD6's extra app bundle splits, and won't install a patched game that's missing one.
 - Reads the Unity version from the file header when the usual way fails.
 - Warns about saves and accounts before patching.
+- Explains what to do when Play Protect blocks the install, and can restore the original when the game is gone.
 - Has its own name, app id and folder, so it can be installed next to the original.
 
 ## Loader

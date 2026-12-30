@@ -33,6 +33,10 @@ public static class GameAuthenticity
         if (data.Source != UnityApplicationFinder.Source.PackageManager)
             return "Only the game installed from Google Play can be patched, not an APK file.";
 
+        PackageManager packages = Platform.AppContext.PackageManager!;
+        if (!IsInstalled(packages, data.PackageName))
+            return "The game isn't installed. Tap \"Restore Unpatched APK\" to put the original back, or install it from Google Play. Then patch it again.";
+
         if (patchedHere)
         {
             string backup = Path.Combine(data.GetBackupDirectory()!, "base.apk");
@@ -44,7 +48,6 @@ public static class GameAuthenticity
                 : $"The original game this copy was made from isn't the one from Google Play. {HowToFix}";
         }
 
-        PackageManager packages = Platform.AppContext.PackageManager!;
         if (!HasGameCertificate(InstalledCertificates(packages, data), "The installed game", logger))
             return $"This copy of the game has been modified, or isn't from Google Play. {HowToFix}";
 
@@ -66,6 +69,19 @@ public static class GameAuthenticity
     }
 
 #if ANDROID
+    private static bool IsInstalled(PackageManager packages, string package)
+    {
+        try
+        {
+            packages.GetPackageInfo(package, 0);
+            return true;
+        }
+        catch (PackageManager.NameNotFoundException)
+        {
+            return false;
+        }
+    }
+
     // Android has already checked these against the game's files
     private static IEnumerable<byte[]> InstalledCertificates(PackageManager packages, UnityApplicationFinder.Data data)
     {

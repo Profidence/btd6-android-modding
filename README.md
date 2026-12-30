@@ -42,7 +42,7 @@ Google Play Protect may refuse the modded game, with "Install not allowed" or `I
 3. Go back to the patcher and tap **Try Again**.
 4. Turn the scanning back on right after. Nothing you install is checked while it's off. If it then warns you about the modded game, you can choose to keep it.
 
-If the original game is already gone and you don't want to continue, install it from Google Play again.
+If the original game is already gone and you don't want to continue, open the patcher, tap the game and choose **Restore Unpatched APK**, or install it from Google Play again.
 
 **From 2027:** Google is [rolling out developer verification](https://www.heise.de/en/news/Starting-January-2027-Google-expands-Android-developer-verification-worldwide-11534186.html) worldwide in stages, starting in January 2027. Phones it has reached refuse apps from unverified developers unless you turn on Android's "advanced flow" for them. This app and the modded game are not verified.
 

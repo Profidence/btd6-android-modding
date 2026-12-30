@@ -155,10 +155,31 @@ public sealed class APKInstaller(UnityApplicationFinder.Data data, IPatchLogger 
                 return false;
             }
 
+            if (result.Message?.Contains("INSTALL_FAILED_VERIFICATION_FAILURE") == true)
+            {
+                // Only the user can fix this, and giving up leaves them without the game, so it doesn't count as an attempt
+                attempt--;
+                if (await PopupHelper.TwoAnswerQuestion(BlockedHelp, "Blocked by Your Phone", "Try Again", "Cancel"))
+                    continue;
+                _logger.Warning("Cancelled by the user.");
+                return false;
+            }
+
             if (!await AskRetry(attempt, $"Installing the app failed ({DescribeInstallFailure(result)})."))
                 return false;
         }
     }
+
+    private const string BlockedHelp =
+        """
+        Your phone's app scanner, usually Google Play Protect, blocked the modded game because it doesn't know it.
+
+        Try again first. If a Play Protect message appears, tap "More details", then "Install anyway".
+
+        If there's no message, open the Play Store, tap your picture, then Play Protect, then the gear, and turn off "Scan apps with Play Protect". Come back here and try again.
+
+        Nothing you install is scanned while it's off, so turn it back on right after.
+        """;
 
     private static async Task<PackageInstallResult> CommitInstallSession(string[] apks, CancellationToken cancellationToken)
     {

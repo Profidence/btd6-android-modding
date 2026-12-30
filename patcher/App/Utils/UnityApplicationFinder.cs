@@ -12,6 +12,9 @@ namespace MelonLoader.Installer.App.Utils
     {
         private static readonly ConcurrentDictionary<string, Data> _cachedDatas = new();
 
+        // This build is only for Bloons TD 6
+        private const string GamePackage = "com.ninjakiwi.bloonstd6";
+
         public static void Reset() => _cachedDatas.Clear();
 
         /// <summary>
@@ -25,14 +28,16 @@ namespace MelonLoader.Installer.App.Utils
             PackageManager pm = Platform.CurrentActivity!.PackageManager ?? throw new Exception("PackageManager is null, how does this happen?");
             IList<ApplicationInfo> allPackages = pm.GetInstalledApplications(PackageInfoFlags.MetaData);
 
+            bool found = false;
             foreach (ApplicationInfo package in allPackages)
             {
                 if (token.IsCancellationRequested)
                     yield break;
 
-                // This build is only for Bloons TD 6
-                if (package.PackageName != "com.ninjakiwi.bloonstd6")
+                if (package.PackageName != GamePackage)
                     continue;
+
+                found = true;
 
                 if (package.NativeLibraryDir == null)
                     continue;
@@ -90,6 +95,16 @@ namespace MelonLoader.Installer.App.Utils
 
                 Data data = new(name, package.PackageName!, status, Source.PackageManager, [.. apks], iconData);
                 _cachedDatas[package.PackageName!] = data;
+                yield return data;
+            }
+
+            // The original is uninstalled before the patched copy goes in. If that couldn't be installed, this is the way back.
+            string backup = AppPaths.BackupDirectoryFor(GamePackage);
+            string[] backedUp = found || !Directory.Exists(backup) ? [] : Directory.GetFiles(backup, "*.apk");
+            if (backedUp.Length > 0)
+            {
+                Data data = new("Bloons TD 6", GamePackage, Status.NotInstalled, Source.PackageManager, [.. backedUp.OrderByDescending(p => Path.GetFileName(p) == "base.apk")]);
+                _cachedDatas[GamePackage] = data;
                 yield return data;
             }
 #else
@@ -162,7 +177,12 @@ namespace MelonLoader.Installer.App.Utils
             public Source Source { get; private set; }
             public string[] APKPaths { get; private set; }
 
-            public string StatusString => Status == Status.Unpatched ? "" : " • " + Status.ToString().ToUpper();
+            public string StatusString => Status switch
+            {
+                Status.Unpatched => "",
+                Status.NotInstalled => " • NOT INSTALLED",
+                _ => " • " + Status.ToString().ToUpper(),
+            };
 
             public bool HasBackup
             {
@@ -216,6 +236,11 @@ namespace MelonLoader.Installer.App.Utils
             Unpatched,
             Patched,
             Unsupported,
+
+            /// <summary>
+            /// Only the backup of the original is left.
+            /// </summary>
+            NotInstalled,
         }
 
         public enum Source
