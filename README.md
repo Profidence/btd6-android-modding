@@ -4,6 +4,8 @@ Play Bloons TD 6 with mods on an Android phone. No root and no PC needed.
 
 The app takes the copy of BTD6 you installed from Google Play, adds a mod loader ([LemonLoader](https://github.com/LemonLoader/MelonLoader)) and [BTD Mod Helper](https://github.com/gurrenm3/BTD-Mod-Helper), and installs it again.
 
+**Looking for mods?** [Get the touch-friendly ones here](https://github.com/Profidence/btd6-touch-mods).
+
 > **Unofficial.** Not made, approved or supported by Ninja Kiwi. Don't ask them for help with a modded game.
 >
 > **Built on other people's work, modified with Claude AI.** See [Credits](#credits) for who made what.
