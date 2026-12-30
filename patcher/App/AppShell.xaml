@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="MelonLoader.Installer.App.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:utils="clr-namespace:MelonLoader.Installer.App.Utils"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:local="clr-namespace:MelonLoader.Installer.App"
+       xmlns:views="clr-namespace:MelonLoader.Installer.App.Views"
+       Shell.FlyoutBehavior="Disabled"
+       Shell.NavBarIsVisible="False"
+       Shell.BackgroundColor="Transparent"
+       Shell.TabBarBackgroundColor="{StaticResource Primary}"
+       Shell.TabBarForegroundColor="{StaticResource Light}"
+       Shell.TabBarTitleColor="{StaticResource Light}">
+
+    <TabBar>
+        <Tab x:Name="AppsTab"
+             Title="Apps"
+             Icon="{utils:Icon Apps}"
+             Route="MainPage">
+            <ShellContent ContentTemplate="{DataTemplate views:MainPage}" />
+        </Tab>
+        <Tab x:Name="PermissionsTab"
+             Title="Permissions"
+             Icon="{utils:Icon Permissions}"
+             Route="PermissionSetupPage">
+            <ShellContent ContentTemplate="{DataTemplate views:PermissionSetupPage}" />
+        </Tab>
+        <Tab x:Name="ADBDevicesTab"
+             Title="ADB Devices"
+             Icon="{utils:Icon MobileTablet}"
+             Route="SelectADBDevicePage">
+            <ShellContent ContentTemplate="{DataTemplate views:SelectADBDevicePage}" />
+        </Tab>
+        <Tab x:Name="PatchAppPage"
+             Title="Patcher"
+             Icon="{utils:Icon Package}"
+             Route="PatchAppPage">
+            <ShellContent ContentTemplate="{DataTemplate views:PatchAppPage}" />
+        </Tab>
+    </TabBar>
+</Shell>

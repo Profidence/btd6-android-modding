@@ -1,0 +1,53 @@
+using MelonLoader.Installer.App.ViewModels;
+
+namespace MelonLoader.Installer.App.Views;
+
+public partial class PatchAppPage : ContentPage
+{
+    private string? _lastWarnedPackage;
+
+    public PatchAppPage()
+    {
+        InitializeComponent();
+        BindingContext = new PatchAppPageViewModel();
+    }
+
+    // Tapping a permission's text toggles it too, not just the small checkbox
+    private void OnPermissionLabelTapped(object? sender, TappedEventArgs e)
+    {
+        if ((sender as BindableObject)?.BindingContext is PatchAppPageViewModel.PermissionChoice choice)
+            choice.IsSelected = !choice.IsSelected;
+    }
+
+    protected override async void OnNavigatedTo(NavigatedToEventArgs args)
+    {
+        base.OnNavigatedTo(args);
+
+        UnityApplicationFinder.Data data = PatchAppPageViewModel.CurrentAppData;
+        AppDisplay.BindingContext = data;
+        RestoreAPKButton.IsVisible = data.HasBackup;
+        ((PatchAppPageViewModel)BindingContext).RefreshPlugins();
+
+        if (_lastWarnedPackage == data.PackageName || data.Source == UnityApplicationFinder.Source.None)
+            return;
+        _lastWarnedPackage = data.PackageName;
+
+#if ANDROID
+        if (data.Source == UnityApplicationFinder.Source.PackageManager && !ObbBackup.IsAccessible() && PermissionService.NeedsRestartForObbAccess)
+        {
+            if (await PopupHelper.TwoAnswerQuestion("The game has to be reinstalled to patch it, which deletes its OBB files (downloaded game data) unless LemonLoader backs them up. LemonLoader has to restart first to be able to do that.", "Restart Required", "Restart Now", "Later"))
+                PermissionService.RestartApp();
+        }
+        else if (data.Source == UnityApplicationFinder.Source.PackageManager)
+            await PopupHelper.Alert(ObbBackup.IsAccessible()
+                ? "The game has to be reinstalled to patch it. Its OBB files (downloaded game data) will be kept, but save data stored in Android/data can't be backed up from the device and will be lost. Back it up with a PC first if it matters to you."
+                : "The game has to be reinstalled to patch it, which deletes its data, including any downloaded game data (OBBs) and saves. This installer can't back these up on this device. Back them up with a PC first if they matter to you.", "Warning");
+#endif
+
+        await PopupHelper.Alert("BTD6 will be uninstalled and reinstalled, which deletes its local save. Before patching, open BTD6 and make sure your progress is saved to your Ninja Kiwi account. Don't sign in to your main account in the modded game: modded clients can get accounts flagged.", "Back up your progress");
+
+        await PackageWarningManager.Retrieve();
+        if (PackageWarningManager.AvailableWarnings.TryGetValue(data.PackageName, out string? warning) && !string.IsNullOrWhiteSpace(warning))
+            await PopupHelper.Alert(warning, "Warning");
+    }
+}

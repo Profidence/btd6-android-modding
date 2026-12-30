@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MelonLoader.Installer.App.Views.MainPage"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:viewmodels="clr-namespace:MelonLoader.Installer.App.ViewModels"
+             xmlns:utils="clr-namespace:MelonLoader.Installer.App.Utils"
+             x:DataType="viewmodels:MainPageViewModel"
+             x:Name="Page">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <toolkit:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <RefreshView Command="{Binding RefreshCommand}"
+                 IsRefreshing="{Binding IsLoading}"
+                 RefreshColor="{StaticResource Light}">
+        <CollectionView ItemsSource="{Binding Items}"
+                        AutomationId="AppList"
+                        SelectionMode="None">
+            <CollectionView.Header>
+                <Grid Padding="25"
+                      RowSpacing="10"
+                      RowDefinitions="Auto,Auto,Auto"
+                      ColumnDefinitions="*,Auto">
+                    <Label Grid.Row="0"
+                           Text="BTD6 Mod Patcher"
+                           FontSize="Title"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Light}" />
+                    <Label Grid.Row="1"
+                           Text="Tap the game to patch it. It has to be your own copy from Google Play."
+                           FontSize="Caption"
+                           FontAttributes="Italic"
+                           Padding="5,0,0,0"
+                           TextColor="{StaticResource ExtraLight}" />
+                    <Label Grid.Row="2"
+                           Grid.ColumnSpan="2"
+                           Text="{Binding StatusText}"
+                           IsVisible="{Binding HasStatusText}"
+                           FontSize="Small"
+                           FontAttributes="Bold"
+                           Padding="5,0,0,0"
+                           TextColor="{StaticResource ExtraLight}" />
+                </Grid>
+            </CollectionView.Header>
+            <CollectionView.Footer>
+                <Label Text="Based on the LemonLoader installer by the LemonLoader team, modified with Claude AI. Includes LemonLoader, MelonLoader by Lava Gang, and BTD Mod Helper by gurrenm3, doombubbles and contributors. Not affiliated with Ninja Kiwi."
+                       FontSize="Micro"
+                       Padding="30,10"
+                       TextColor="{StaticResource ExtraLight}" />
+            </CollectionView.Footer>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="utils:UnityApplicationFinder+Data">
+                    <!-- WinUI ignores the margin of an item template's root, so the spacing is padding here -->
+                    <ContentView Padding="20,0,20,10">
+                        <Border Style="{StaticResource Card}"
+                                Margin="0"
+                                AutomationId="{Binding PackageName, Mode=OneTime}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding BindingContext.ItemTappedCommand, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                                      CommandParameter="{Binding}" />
+                            </Border.GestureRecognizers>
+                            <Grid RowDefinitions="Auto,Auto"
+                                  ColumnDefinitions="100,*">
+                                <Image Grid.RowSpan="2"
+                                       Source="{Binding RawIconData, Mode=OneTime, Converter={StaticResource ByteArrayToImageSourceConverter}}"
+                                       Aspect="AspectFill"
+                                       HeightRequest="60"
+                                       WidthRequest="60" />
+
+                                <!-- Two labels, not spans: truncated spans crash MauiTextView on Android (#16) -->
+                                <FlexLayout Grid.Column="1" Direction="Row" AlignItems="Start">
+                                    <Label Text="{Binding AppName, Mode=OneTime}"
+                                           FlexLayout.Shrink="1"
+                                           TextColor="{StaticResource Light}"
+                                           FontAttributes="Bold"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding StatusString, Mode=OneTime}"
+                                           FlexLayout.Shrink="0"
+                                           TextColor="{StaticResource ExtraLight}" />
+                                </FlexLayout>
+
+                                <Label Grid.Row="1"
+                                       Grid.Column="1"
+                                       Text="{Binding PackageName, Mode=OneTime}"
+                                       FontAttributes="Italic"
+                                       LineBreakMode="TailTruncation" />
+                            </Grid>
+                        </Border>
+                    </ContentView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

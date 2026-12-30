@@ -1,0 +1,160 @@
+diff --git a/MelonLoader.Bootstrap/androidexports.def b/MelonLoader.Bootstrap/androidexports.def
+index 260e8d99..2a518f88 100644
+--- a/MelonLoader.Bootstrap/androidexports.def
++++ b/MelonLoader.Bootstrap/androidexports.def
+@@ -18,5 +18,6 @@
+         IsConsoleOpen;
+         GetLoaderConfig;
+         AndroidGetJavaVM;
++        CodePatch;
+     local: *;
+ };
+diff --git a/MelonLoader/InternalUtils/UnityInformationHandler.cs b/MelonLoader/InternalUtils/UnityInformationHandler.cs
+index 4e6b11ab..d98ca5ac 100644
+--- a/MelonLoader/InternalUtils/UnityInformationHandler.cs
++++ b/MelonLoader/InternalUtils/UnityInformationHandler.cs
+@@ -1,4 +1,4 @@
+-﻿using System;
++using System;
+ using System.Collections.Generic;
+ using System.Diagnostics;
+ using System.IO;
+@@ -64,6 +64,15 @@ namespace MelonLoader.InternalUtils
+             if (EngineVersion == UnityVersion.MinVersion)
+                 EngineVersion = ReadVersionFallback(gameDataPath);
+ 
++#if ANDROID
++            // BTD6's player settings can't be read on Android; mods and Mod Helper look for the PC names
++            if (MelonEnvironment.PackageName == "com.ninjakiwi.bloonstd6")
++            {
++                GameDeveloper = "Ninja Kiwi";
++                GameName = "BloonsTD6";
++            }
++#endif
++
+             if (string.IsNullOrEmpty(GameDeveloper))
+                 GameDeveloper = DefaultInfo;
+             if (string.IsNullOrEmpty(GameName))
+diff --git a/MelonLoader/Melons/MelonAssembly.cs b/MelonLoader/Melons/MelonAssembly.cs
+index 041ad7c4..5b6c11d5 100644
+--- a/MelonLoader/Melons/MelonAssembly.cs
++++ b/MelonLoader/Melons/MelonAssembly.cs
+@@ -1,4 +1,4 @@
+-﻿using Semver;
++using Semver;
+ using System;
+ using System.Collections.Generic;
+ using System.Collections.ObjectModel;
+@@ -81,6 +81,9 @@ namespace MelonLoader
+             try
+             {
+ #if NET6_0_OR_GREATER
++#if ANDROID
++                ForeignArchitecture.FixFile(path);
++#endif
+                 var assembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(path);
+ #else
+                 var assembly = Assembly.LoadFrom(path);
+@@ -108,6 +111,9 @@ namespace MelonLoader
+             try
+             {
+ #if NET6_0_OR_GREATER
++#if ANDROID
++                ForeignArchitecture.FixBytes(assemblyData);
++#endif
+                 var fileStream = new MemoryStream(assemblyData);
+                 var symStream = symbolsData == null ? null : new MemoryStream(symbolsData);
+ 
+diff --git a/MelonLoader/Resolver/SearchDirectoryManager.cs b/MelonLoader/Resolver/SearchDirectoryManager.cs
+index b73679b2..691007fe 100644
+--- a/MelonLoader/Resolver/SearchDirectoryManager.cs
++++ b/MelonLoader/Resolver/SearchDirectoryManager.cs
+@@ -1,4 +1,4 @@
+-﻿using System.Collections.Generic;
++using System.Collections.Generic;
+ using System.IO;
+ using System.Linq;
+ using System.Reflection;
+@@ -81,6 +81,9 @@ internal static class SearchDirectoryManager
+             MelonDebug.Msg($"[MelonAssemblyResolver] Loading {requestedName} from {filepath}...");
+ 
+ #if NET6_0_OR_GREATER
++#if ANDROID
++            MelonLoader.Utils.ForeignArchitecture.FixFile(filepath);
++#endif
+             return AssemblyLoadContext.Default.LoadFromAssemblyPath(filepath);
+ #else
+             return Assembly.LoadFrom(filepath);
+diff --git a/MelonLoader/Utils/ForeignArchitecture.cs b/MelonLoader/Utils/ForeignArchitecture.cs
+new file mode 100644
+index 00000000..8e3d52fa
+--- /dev/null
++++ b/MelonLoader/Utils/ForeignArchitecture.cs
+@@ -0,0 +1,67 @@
++#if NET6_0_OR_GREATER
++using System;
++using System.IO;
++using System.Reflection.PortableExecutable;
++using System.Runtime.InteropServices;
++
++namespace MelonLoader.Utils
++{
++    /// <summary>
++    /// Mods built for PC are often marked x64 although they only hold IL. .NET refuses those on arm64, so the mark is changed.
++    /// </summary>
++    internal static class ForeignArchitecture
++    {
++        private static Machine Native => RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? Machine.Arm64 : Machine.Amd64;
++
++        internal static void FixFile(string path)
++        {
++            try
++            {
++                int offset;
++                using (FileStream stream = File.OpenRead(path))
++                    offset = FindMachineOffset(stream);
++                if (offset < 0)
++                    return;
++
++                using (FileStream stream = new(path, FileMode.Open, FileAccess.Write))
++                {
++                    stream.Position = offset;
++                    stream.Write(BitConverter.GetBytes((ushort)Native), 0, 2);
++                }
++                MelonLogger.Msg($"Marked '{Path.GetFileName(path)}' as {Native}, it was built for another processor");
++            }
++            catch (Exception ex)
++            {
++                MelonLogger.Warning($"Couldn't check the processor type of '{path}': {ex.Message}");
++            }
++        }
++
++        internal static void FixBytes(byte[] data)
++        {
++            try
++            {
++                using MemoryStream stream = new(data, false);
++                int offset = FindMachineOffset(stream);
++                if (offset >= 0)
++                    BitConverter.GetBytes((ushort)Native).CopyTo(data, offset);
++            }
++            catch (BadImageFormatException) { }
++        }
++
++        // Where the machine field is, or -1 if it needs no change or the file holds native code
++        private static int FindMachineOffset(Stream stream)
++        {
++            using PEReader reader = new(stream, PEStreamOptions.LeaveOpen);
++            PEHeaders headers = reader.PEHeaders;
++            Machine machine = headers.CoffHeader.Machine;
++            if (headers.CorHeader == null
++                || (headers.CorHeader.Flags & CorFlags.ILOnly) == 0
++                || headers.CorHeader.ManagedNativeHeaderDirectory.Size != 0
++                || machine == Native
++                || machine is not (Machine.Amd64 or Machine.Arm64))
++                return -1;
++            return headers.CoffHeaderStartOffset;
++        }
++    }
++}
++#endif
