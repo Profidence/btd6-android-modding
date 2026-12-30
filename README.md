@@ -21,6 +21,7 @@ Tested with BTD6 58.2 on one phone, a Galaxy Note 20 Ultra with Android 13. Othe
 - **Your local save gets deleted.** The first patch has to uninstall and reinstall the game. Save your progress to a Ninja Kiwi account in the original game first.
 - **Don't sign in to your main account in the modded game.** Modded games can get accounts flagged.
 - **Google Play can't update the modded game.** See [When the game updates](#when-the-game-updates).
+- **Play Protect may block the modded game.** It doesn't know it, because every phone signs its own copy. See [If your phone blocks the install](#if-your-phone-blocks-the-install).
 
 ## Install
 
@@ -31,6 +32,19 @@ Tested with BTD6 58.2 on one phone, a Galaxy Note 20 Ultra with Android 13. Othe
 5. The main menu now has a **Mods** button.
 
 Keep the patcher installed. It holds the key that lets it update your modded game without reinstalling it, and the backup of the original.
+
+## If your phone blocks the install
+
+Google Play Protect may refuse the modded game, with "Install not allowed" or `INSTALL_FAILED_VERIFICATION_FAILURE` in the patcher.
+
+1. If a Play Protect message appears, tap **More details**, then **Install anyway**.
+2. If there's no message, open the Play Store, tap your profile picture, then **Play Protect**, then the gear, and turn off **Scan apps with Play Protect**.
+3. Go back to the patcher and tap **Try Again**.
+4. Turn the scanning back on right after. Nothing you install is checked while it's off. If it then warns you about the modded game, you can choose to keep it.
+
+If the original game is already gone and you don't want to continue, install it from Google Play again.
+
+**From 2027:** Google is [rolling out developer verification](https://www.heise.de/en/news/Starting-January-2027-Google-expands-Android-developer-verification-worldwide-11534186.html) worldwide in stages, starting in January 2027. Phones it has reached refuse apps from unverified developers unless you turn on Android's "advanced flow" for them. This app and the modded game are not verified.
 
 ## Add mods
 
@@ -54,6 +68,7 @@ A new game version can break the loader or the mods until they're updated.
 
 - **"This copy of the game wasn't installed by Google Play"** or **"has been modified"**: uninstall the game, install it from Google Play, and patch again. This also happens if you reinstalled the patcher after patching.
 - **The game closes or a mod doesn't load:** open an issue and attach `Internal storage/MelonLoader/com.ninjakiwi.bloonstd6/MelonLoader/Latest.log`.
+- **The install is blocked or "not allowed":** see [If your phone blocks the install](#if-your-phone-blocks-the-install).
 - **Patching fails:** attach the newest file from `Internal storage/BTD6ModPatcher/Logs`.
 
 ## Credits
