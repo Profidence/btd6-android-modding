@@ -1,6 +1,6 @@
 # What's different from the originals
 
-All of these changes were written by Claude, an AI, in December 2026. [CREDITS.md](CREDITS.md) has the exact version each part started from.
+All of these changes were written by Claude, an AI, in December 2026 and January 2027. [CREDITS.md](CREDITS.md) has the exact version each part started from.
 
 ## Patcher
 
@@ -28,3 +28,4 @@ Changes parts of BTD Mod Helper that only work on a PC, while the game runs:
 - Converts Unity asset bundles made for Windows to Android ones.
 - Opens links with Android, and skips the Windows updater, console and file picker.
 - Moves work that Mod Helper starts in the background to the game's main thread.
+- Leaves out Mod Helper's hooks that no installed mod uses. Some run thousands of times a second in late rounds, which lags on a phone. The log says which ones.

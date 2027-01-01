@@ -54,7 +54,7 @@ Put a mod's `.dll` file in this folder on your phone, then restart the game:
 
 `Internal storage/MelonLoader/com.ninjakiwi.bloonstd6/Mods`
 
-[Touch versions of four popular mods](https://github.com/Profidence/btd6-touch-mods) are on their own page. Mods made for PC may load, but anything that needs a keyboard won't be usable.
+[Touch versions of five popular mods](https://github.com/Profidence/btd6-touch-mods) are on their own page. Mods made for PC may load, but anything that needs a keyboard won't be usable.
 
 ## When the game updates
 
