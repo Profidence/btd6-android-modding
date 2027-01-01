@@ -49,6 +49,14 @@ public static class AppPaths
 
     public static string PatchTempDirectory(string id) => Path.Combine(BaseDirectory, "patch_temp", id);
 
+#if ANDROID
+    /// <summary>
+    /// Where a patched game looks for its mods.
+    /// </summary>
+    public static string ModsDirectoryFor(string packageName) =>
+        Path.Combine(Android.OS.Environment.ExternalStorageDirectory!.AbsolutePath, "MelonLoader", packageName, "Mods");
+#endif
+
     /// <summary>
     /// Backups of original APKs, used by "Restore Unpatched APK".
     /// </summary>

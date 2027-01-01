@@ -56,6 +56,10 @@ Put a mod's `.dll` file in this folder on your phone, then restart the game:
 
 [Touch versions of five popular mods](https://github.com/Profidence/btd6-touch-mods) are on their own page. Mods made for PC may load, but anything that needs a keyboard won't be usable.
 
+## When there's a new patcher
+
+Install it over the old one and open it once. If it comes with a newer BTD6 Android Support, it puts that in your modded game by itself. You don't have to patch again.
+
 ## When the game updates
 
 Google Play can't update the modded game, so replace it:

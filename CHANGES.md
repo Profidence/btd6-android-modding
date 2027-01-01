@@ -11,6 +11,7 @@ All of these changes were written by Claude, an AI, in December 2026 and January
 - Reads the Unity version from the file header when the usual way fails.
 - Warns about saves and accounts before patching.
 - Explains what to do when Play Protect blocks the install, and can restore the original when the game is gone.
+- Updates BTD6 Android Support in a game that's already patched when the patcher is opened (`App/Services/SupportModUpdater.cs`).
 - Has its own name, app id and folder, so it can be installed next to the original.
 
 ## Loader

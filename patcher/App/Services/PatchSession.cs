@@ -325,7 +325,7 @@ public sealed class PatchSession
 
         try
         {
-            string mods = Path.Combine(Android.OS.Environment.ExternalStorageDirectory!.AbsolutePath, "MelonLoader", _data.PackageName, "Mods");
+            string mods = AppPaths.ModsDirectoryFor(_data.PackageName);
             Directory.CreateDirectory(mods);
             TryDeleteFile(Path.Combine(mods, "BTD6LoaderTest.dll"));
 
@@ -338,7 +338,7 @@ public sealed class PatchSession
                 _logger.Info("Added BTD Mod Helper 3.6.15");
             }
 
-            await CopyRawAsset("BTD6AndroidSupport.bin", Path.Combine(mods, "BTD6AndroidSupport.dll"), cancellationToken);
+            await CopyRawAsset("BTD6AndroidSupport.bin", Path.Combine(mods, SupportModUpdater.FileName), cancellationToken);
             _logger.Info($"Added BTD6 Android Support to [ {mods} ]");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

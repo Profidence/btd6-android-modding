@@ -13,7 +13,7 @@ namespace MelonLoader.Installer.App.Utils
         private static readonly ConcurrentDictionary<string, Data> _cachedDatas = new();
 
         // This build is only for Bloons TD 6
-        private const string GamePackage = "com.ninjakiwi.bloonstd6";
+        public const string GamePackage = "com.ninjakiwi.bloonstd6";
 
         public static void Reset() => _cachedDatas.Clear();
 
